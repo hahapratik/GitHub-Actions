@@ -4,26 +4,26 @@ on: [push]
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        python-version: ['3.11', '3.12', '3.13']
+    runs-on: self-hosted
 
     steps:
     - uses: actions/checkout@v4
     
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: ${{ matrix.python-version }}
+    # Notice what is missing: No actions/setup-python. 
+    # It will use whatever Python version is currently installed on your Arch system.
 
-    - name: Install dependencies
+    - name: Create venv and run tests
       run: |
+        # 1. Create a virtual environment to bypass Arch's strict pip rules
+        python -m venv .venv
+        
+        # 2. Activate it
+        source .venv/bin/activate
+        
+        # 3. Install dependencies inside the isolated environment
         python -m pip install --upgrade pip
         pip install pytest
-
-    - name: Run tests
-      run: |
+        
+        # 4. Run your tests
         cd src
         python -m pytest addition.py
